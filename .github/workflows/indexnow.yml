@@ -1,0 +1,27 @@
+name: IndexNow
+on:
+  push:
+    branches: [main]
+    paths: ['**.html', 'sitemap.xml']
+  workflow_dispatch:
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Submit all sitemap URLs to IndexNow (Bing, Yandex, others)
+        run: |
+          sleep 90
+          python3 - <<'PY'
+          import re, json, urllib.request
+          urls = re.findall(r'<loc>(.*?)</loc>', open('sitemap.xml', encoding='utf-8').read())
+          body = json.dumps({
+            "host": "slotbot.uk",
+            "key": "151ba4371a3e29d13d2f093e4a373cef",
+            "keyLocation": "https://slotbot.uk/151ba4371a3e29d13d2f093e4a373cef.txt",
+            "urlList": urls,
+          }).encode()
+          req = urllib.request.Request("https://api.indexnow.org/indexnow", data=body,
+                headers={"Content-Type": "application/json; charset=utf-8"})
+          print(len(urls), "URLs submitted, HTTP", urllib.request.urlopen(req).status)
+          PY
